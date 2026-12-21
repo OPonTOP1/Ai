@@ -19,14 +19,20 @@ import {
   SCENE3_START,
   SCENE4_DURATION,
   SCENE4_START,
+  SCENE5_DURATION,
+  SCENE5_START,
+  SCENE6_DURATION,
+  SCENE6_START,
 } from './constants';
 import { PaperBackground } from './components/Background';
+import { SubtitleBar } from './components/SubtitleBar';
 import { Scene1Intro } from './scenes/Scene1Intro';
 import { Scene2Meaning } from './scenes/Scene2Meaning';
-import { Scene3Sequence } from './scenes/Scene3Sequence';
-import { Scene4Outro } from './scenes/Scene4Outro';
+import { Scene3Sanctity } from './scenes/Scene3Sanctity';
+import { Scene4Growth } from './scenes/Scene4Growth';
+import { Scene5Worship } from './scenes/Scene5Worship';
+import { Scene6Outro } from './scenes/Scene6Outro';
 
-// Load Arabic Google Fonts cleanly before rendering frames
 loadCairo('normal', {
   weights: ['700', '800', '900'],
   subsets: ['arabic', 'latin'],
@@ -50,29 +56,38 @@ export const RajabVideo: React.FC = () => {
       {/* Warm cream paper texture background with moving dot grid */}
       <PaperBackground />
 
-      {/* Scene 1: 0% to 18% */}
+      {/* Scene 1: 00:00.0 – 00:11.6 */}
       <Sequence from={SCENE1_START} durationInFrames={SCENE1_DURATION} name="Scene 1 - Intro">
         <Scene1Intro />
       </Sequence>
 
-      {/* Scene 2: 18% to 35% */}
+      {/* Scene 2: 00:11.6 – 00:19.0 */}
       <Sequence from={SCENE2_START} durationInFrames={SCENE2_DURATION} name="Scene 2 - Meaning">
         <Scene2Meaning />
       </Sequence>
 
-      {/* Scene 3: 35% to 82% */}
-      <Sequence
-        from={SCENE3_START}
-        durationInFrames={SCENE3_DURATION}
-        name="Scene 3 - Storytelling Sequence"
-      >
-        <Scene3Sequence />
+      {/* Scene 3: 00:19.0 – 00:26.5 */}
+      <Sequence from={SCENE3_START} durationInFrames={SCENE3_DURATION} name="Scene 3 - Sanctity">
+        <Scene3Sanctity />
       </Sequence>
 
-      {/* Scene 4: 82% to 100% */}
-      <Sequence from={SCENE4_START} durationInFrames={SCENE4_DURATION} name="Scene 4 - Outro">
-        <Scene4Outro />
+      {/* Scene 4: 00:26.5 – 00:34.2 */}
+      <Sequence from={SCENE4_START} durationInFrames={SCENE4_DURATION} name="Scene 4 - Growth">
+        <Scene4Growth />
       </Sequence>
+
+      {/* Scene 5: 00:34.2 – 00:43.0 */}
+      <Sequence from={SCENE5_START} durationInFrames={SCENE5_DURATION} name="Scene 5 - Worship">
+        <Scene5Worship />
+      </Sequence>
+
+      {/* Scene 6: 00:43.0 – 00:50.1 */}
+      <Sequence from={SCENE6_START} durationInFrames={SCENE6_DURATION} name="Scene 6 - Outro">
+        <Scene6Outro />
+      </Sequence>
+
+      {/* Frame-synced Arabic subtitles */}
+      <SubtitleBar />
 
       {/* Minimal top progress bar */}
       <div
@@ -83,7 +98,7 @@ export const RajabVideo: React.FC = () => {
           left: 0,
           height: 8,
           backgroundColor: 'rgba(30, 30, 30, 0.1)',
-          zIndex: 50,
+          zIndex: 70,
         }}
       >
         <div
