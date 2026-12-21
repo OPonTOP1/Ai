@@ -15,7 +15,7 @@ export const WhipPan: React.FC<WhipPanProps> = ({
   exitTo = 'left',
 }) => {
   const frame = useCurrentFrame();
-  const TRANSITION = 10;
+  const TRANSITION = 12;
 
   let translateX = 0;
   let skewX = 0;
@@ -27,11 +27,11 @@ export const WhipPan: React.FC<WhipPanProps> = ({
       easing: Easing.out(Easing.cubic),
       extrapolateRight: 'clamp',
     });
-    skewX = interpolate(frame, [0, TRANSITION], [dir * -10, 0], {
+    skewX = interpolate(frame, [0, TRANSITION], [dir * -8, 0], {
       easing: Easing.out(Easing.cubic),
       extrapolateRight: 'clamp',
     });
-    opacity = interpolate(frame, [0, 4], [0.25, 1], {
+    opacity = interpolate(frame, [0, 5], [0.15, 1], {
       extrapolateRight: 'clamp',
     });
   } else if (exitTo !== 'none' && frame > durationInFrames - TRANSITION) {
@@ -41,11 +41,11 @@ export const WhipPan: React.FC<WhipPanProps> = ({
       easing: Easing.in(Easing.cubic),
       extrapolateLeft: 'clamp',
     });
-    skewX = interpolate(t, [0, TRANSITION], [0, dir * 10], {
+    skewX = interpolate(t, [0, TRANSITION], [0, dir * 8], {
       easing: Easing.in(Easing.cubic),
       extrapolateLeft: 'clamp',
     });
-    opacity = interpolate(t, [TRANSITION - 3, TRANSITION], [1, 0.25], {
+    opacity = interpolate(t, [TRANSITION - 4, TRANSITION], [1, 0.15], {
       extrapolateLeft: 'clamp',
     });
   }

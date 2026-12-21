@@ -2,7 +2,7 @@ import React from 'react';
 import { Composition, staticFile } from 'remotion';
 import { getAudioDurationInSeconds } from '@remotion/media-utils';
 import { RajabVideo } from './RajabVideo';
-import { FPS, HEIGHT, TOTAL_FRAMES, WIDTH } from './constants';
+import { BUFFER_FRAMES, FPS, HEIGHT, TOTAL_FRAMES, WIDTH } from './constants';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -19,7 +19,7 @@ export const RemotionRoot: React.FC = () => {
             staticFile('voiceover.mp3'),
           );
           return {
-            durationInFrames: Math.ceil(durationInSeconds * FPS),
+            durationInFrames: Math.ceil(durationInSeconds * FPS) + BUFFER_FRAMES,
           };
         } catch {
           return {

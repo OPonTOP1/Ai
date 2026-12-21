@@ -11,14 +11,14 @@ interface MarkerTextProps {
 }
 
 /**
- * Highlights Arabic text with an animated marker swipe underneath,
- * mimicking modern YouTube storytelling kinetic typography.
+ * Highlights Arabic text with an animated gold/mustard highlighter brush stroke
+ * sweeping right-to-left behind the phrase.
  */
 export const MarkerText: React.FC<MarkerTextProps> = ({
   children,
   delay = 8,
-  highlightColor = COLORS.highlighter,
-  heightPct = 42,
+  highlightColor = COLORS.goldBright,
+  heightPct = 44,
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -27,7 +27,7 @@ export const MarkerText: React.FC<MarkerTextProps> = ({
   const progress = spring({
     frame: Math.max(0, frame - delay),
     fps,
-    config: { damping: 16, stiffness: 160, mass: 0.7 },
+    config: { damping: 16, stiffness: 150, mass: 0.7 },
   });
 
   const widthPct = interpolate(progress, [0, 1], [0, 108]);
@@ -37,7 +37,7 @@ export const MarkerText: React.FC<MarkerTextProps> = ({
       style={{
         position: 'relative',
         display: 'inline-block',
-        padding: '0 8px',
+        padding: '0 10px',
         zIndex: 1,
         ...style,
       }}
@@ -50,8 +50,9 @@ export const MarkerText: React.FC<MarkerTextProps> = ({
           height: `${heightPct}%`,
           width: `${widthPct}%`,
           backgroundColor: highlightColor,
-          borderRadius: '8px 14px 10px 6px',
-          transform: 'rotate(-1.2deg)',
+          borderRadius: '10px 14px 10px 6px',
+          transform: 'rotate(-1deg)',
+          opacity: 0.78,
           zIndex: -1,
         }}
       />

@@ -49,47 +49,47 @@ export const RajabVideo: React.FC = () => {
   const progressPct = Math.min(100, (frame / Math.max(1, durationInFrames - 1)) * 100);
 
   return (
-    <AbsoluteFill>
-      {/* Master Voiceover Audio at 100% normal speed */}
-      <Audio src={staticFile('voiceover.mp3')} />
+    <AbsoluteFill style={{ backgroundColor: COLORS.paper, direction: 'rtl' }}>
+      {/* Master Voiceover Audio at 100% volume and normal 1.0x speed */}
+      <Audio src={staticFile('voiceover.mp3')} volume={1} playbackRate={1} />
 
-      {/* Warm cream paper texture background with moving dot grid */}
+      {/* Cinematic warm cream textured paper background with parallax motifs */}
       <PaperBackground />
 
-      {/* Scene 1: 00:00.0 – 00:11.6 */}
+      {/* Scene 1: 0% – 16% */}
       <Sequence from={SCENE1_START} durationInFrames={SCENE1_DURATION} name="Scene 1 - Intro">
         <Scene1Intro />
       </Sequence>
 
-      {/* Scene 2: 00:11.6 – 00:19.0 */}
+      {/* Scene 2: 16% – 32% */}
       <Sequence from={SCENE2_START} durationInFrames={SCENE2_DURATION} name="Scene 2 - Meaning">
         <Scene2Meaning />
       </Sequence>
 
-      {/* Scene 3: 00:19.0 – 00:26.5 */}
+      {/* Scene 3: 32% – 48% */}
       <Sequence from={SCENE3_START} durationInFrames={SCENE3_DURATION} name="Scene 3 - Sanctity">
         <Scene3Sanctity />
       </Sequence>
 
-      {/* Scene 4: 00:26.5 – 00:34.2 */}
+      {/* Scene 4: 48% – 65% */}
       <Sequence from={SCENE4_START} durationInFrames={SCENE4_DURATION} name="Scene 4 - Growth">
         <Scene4Growth />
       </Sequence>
 
-      {/* Scene 5: 00:34.2 – 00:43.0 */}
+      {/* Scene 5: 65% – 84% */}
       <Sequence from={SCENE5_START} durationInFrames={SCENE5_DURATION} name="Scene 5 - Worship">
         <Scene5Worship />
       </Sequence>
 
-      {/* Scene 6: 00:43.0 – 00:50.1 */}
+      {/* Scene 6: 84% – 100% + 15f buffer */}
       <Sequence from={SCENE6_START} durationInFrames={SCENE6_DURATION} name="Scene 6 - Outro">
         <Scene6Outro />
       </Sequence>
 
-      {/* Frame-synced Arabic subtitles */}
+      {/* Synchronized Arabic kinetic subtitle bar */}
       <SubtitleBar />
 
-      {/* Minimal top progress bar */}
+      {/* Gold-emerald timeline progress bar at top edge */}
       <div
         style={{
           position: 'absolute',
@@ -97,8 +97,8 @@ export const RajabVideo: React.FC = () => {
           right: 0,
           left: 0,
           height: 8,
-          backgroundColor: 'rgba(30, 30, 30, 0.1)',
-          zIndex: 70,
+          backgroundColor: 'rgba(15, 61, 62, 0.12)',
+          zIndex: 80,
         }}
       >
         <div
@@ -106,8 +106,7 @@ export const RajabVideo: React.FC = () => {
             height: '100%',
             width: `${progressPct}%`,
             marginLeft: 'auto',
-            backgroundColor: COLORS.emerald,
-            borderRadius: '0 0 0 6px',
+            background: `linear-gradient(90deg, ${COLORS.gold} 0%, ${COLORS.emerald} 100%)`,
           }}
         />
       </div>

@@ -3,41 +3,44 @@ export const FPS = 30;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
 
-export const TOTAL_FRAMES = Math.ceil(AUDIO_DURATION_SECONDS * FPS); // 1504
+export const AUDIO_FRAMES = Math.ceil(AUDIO_DURATION_SECONDS * FPS); // 1504
+export const BUFFER_FRAMES = 15;
+export const TOTAL_FRAMES = AUDIO_FRAMES + BUFFER_FRAMES; // 1519
 
 /**
- * Exact frame-synced scene boundaries derived from listening to public/voiceover.mp3:
+ * Exact proportional scene boundaries synced to public/voiceover.mp3 (1504 audio frames)
+ * plus a 15-frame visual outro buffer:
  *
- * Scene 1 (00:00.0 – 00:11.6): شهر رجب، بوابة المواسم الإيمانية، أحد الأشهر الحرم
- * Scene 2 (00:11.6 – 00:19.0): الترجيب = التعظيم، وإيقاف القتال قديماً
- * Scene 3 (00:19.0 – 00:26.5): تعظيم الحرمات: الحسنة مضاعفة والذنب أعظم
- * Scene 4 (00:26.5 – 00:34.2): رجب الزرع، شعبان السقي، رمضان الحصاد
- * Scene 5 (00:34.2 – 00:43.0): لا تخصيص بصيام أو قيام، والطاعات المطلقة مستحبة
- * Scene 6 (00:43.0 – 00:50.1): التوبة وتجديد العهد للوصول لرمضان بقلب سليم
+ * Scene 1 (0%  – 16%): 0    – 241  (241f)
+ * Scene 2 (16% – 32%): 241  – 481  (240f)
+ * Scene 3 (32% – 48%): 481  – 722  (241f)
+ * Scene 4 (48% – 65%): 722  – 978  (256f)
+ * Scene 5 (65% – 84%): 978  – 1263 (285f)
+ * Scene 6 (84% – 100%+buf): 1263 – 1519 (256f)
  */
 export const SCENE1_START = 0;
-export const SCENE1_END = 348;
-export const SCENE1_DURATION = SCENE1_END - SCENE1_START; // 348
+export const SCENE1_END = Math.round(AUDIO_FRAMES * 0.16); // 241
+export const SCENE1_DURATION = SCENE1_END - SCENE1_START;
 
-export const SCENE2_START = SCENE1_END; // 348
-export const SCENE2_END = 570;
-export const SCENE2_DURATION = SCENE2_END - SCENE2_START; // 222
+export const SCENE2_START = SCENE1_END; // 241
+export const SCENE2_END = Math.round(AUDIO_FRAMES * 0.32); // 481
+export const SCENE2_DURATION = SCENE2_END - SCENE2_START;
 
-export const SCENE3_START = SCENE2_END; // 570
-export const SCENE3_END = 795;
-export const SCENE3_DURATION = SCENE3_END - SCENE3_START; // 225
+export const SCENE3_START = SCENE2_END; // 481
+export const SCENE3_END = Math.round(AUDIO_FRAMES * 0.48); // 722
+export const SCENE3_DURATION = SCENE3_END - SCENE3_START;
 
-export const SCENE4_START = SCENE3_END; // 795
-export const SCENE4_END = 1026;
-export const SCENE4_DURATION = SCENE4_END - SCENE4_START; // 231
+export const SCENE4_START = SCENE3_END; // 722
+export const SCENE4_END = Math.round(AUDIO_FRAMES * 0.65); // 978
+export const SCENE4_DURATION = SCENE4_END - SCENE4_START;
 
-export const SCENE5_START = SCENE4_END; // 1026
-export const SCENE5_END = 1290;
-export const SCENE5_DURATION = SCENE5_END - SCENE5_START; // 264
+export const SCENE5_START = SCENE4_END; // 978
+export const SCENE5_END = Math.round(AUDIO_FRAMES * 0.84); // 1263
+export const SCENE5_DURATION = SCENE5_END - SCENE5_START;
 
-export const SCENE6_START = SCENE5_END; // 1290
-export const SCENE6_END = TOTAL_FRAMES; // 1504
-export const SCENE6_DURATION = SCENE6_END - SCENE6_START; // 214
+export const SCENE6_START = SCENE5_END; // 1263
+export const SCENE6_END = TOTAL_FRAMES; // 1519
+export const SCENE6_DURATION = SCENE6_END - SCENE6_START;
 
 export interface SubtitleCue {
   start: number;
@@ -46,64 +49,121 @@ export interface SubtitleCue {
   highlight?: string;
 }
 
+/**
+ * Word-by-word / phrase-by-phrase RTL Arabic cues synced proportionally
+ * to the exact spoken script across each scene window.
+ */
 export const SUBTITLE_CUES: SubtitleCue[] = [
-  { start: 28, end: 74, text: 'شهر رجب..', highlight: 'رجب' },
-  { start: 74, end: 141, text: 'يا له من شهر عظيم!', highlight: 'عظيم' },
-  { start: 141, end: 240, text: 'فعلاً، هو بوابة للمواسم الإيمانية', highlight: 'بوابة' },
-  { start: 240, end: 348, text: 'وأحد الأشهر الحرم اللي ربنا عظّمها في كتابه', highlight: 'الأشهر الحرم' },
-  { start: 348, end: 441, text: 'سُمّي رجب من «الترجيب» يعني «التعظيم»', highlight: 'التعظيم' },
-  { start: 441, end: 570, text: 'العرب زمان كانوا بيعظموه ويوقفوا فيه القتال', highlight: 'القتال' },
-  { start: 570, end: 666, text: 'أهم حاجة نعرفها فيه هي تعظيم الحرمات', highlight: 'تعظيم الحرمات' },
-  { start: 666, end: 730, text: 'الحسنة فيه مضاعفة', highlight: 'مضاعفة' },
-  { start: 730, end: 795, text: 'والذنب إثمه أعظم', highlight: 'أعظم' },
-  { start: 795, end: 878, text: 'وزي ما بيقول العلماء:', highlight: 'العلماء' },
-  { start: 878, end: 924, text: 'رجب شهر الزرع', highlight: 'الزرع' },
-  { start: 924, end: 966, text: 'وشعبان السقي', highlight: 'السقي' },
-  { start: 966, end: 1026, text: 'ورمضان الحصاد', highlight: 'الحصاد' },
+  // Scene 1 (0 – 241)
+  { start: 0, end: 72, text: 'شَهْرُ رَجَبٍ الأَصَبُّ؛', highlight: 'رَجَبٍ الأَصَبُّ' },
+  { start: 72, end: 140, text: 'بَوَّابَةُ المَوَاسِمِ الإِيمَانِيَّةِ،', highlight: 'بَوَّابَةُ المَوَاسِمِ' },
   {
-    start: 1026,
-    end: 1155,
-    text: 'صحيح مفيش سُنّة صحيحة بتخصيصه بصيام أو قيام معيّن',
-    highlight: 'مفيش سُنّة صحيحة',
+    start: 140,
+    end: 241,
+    text: 'وَأَحَدُ الأَشْهُرِ الحُرُمِ الَّتِي عَظَّمَهَا اللَّهُ فِي كِتَابِهِ الكَرِيمِ.',
+    highlight: 'الأَشْهُرِ الحُرُمِ',
+  },
+
+  // Scene 2 (241 – 481)
+  {
+    start: 241,
+    end: 355,
+    text: 'سُمِّيَ رَجَباً مِنَ التَّرْجِيبِ، أَيِ التَّعْظِيمُ؛',
+    highlight: 'التَّعْظِيمُ',
   },
   {
-    start: 1155,
-    end: 1290,
-    text: 'لكن الطاعات المطلقة زي الاستغفار والصدقة دايماً مستحبة',
-    highlight: 'الاستغفار والصدقة',
+    start: 355,
+    end: 481,
+    text: 'لِأَنَّ العَرَبَ كَانَتْ تُعَظِّمُهُ وَتَتْرُكُ فِيهِ القِتَالَ.',
+    highlight: 'تَتْرُكُ فِيهِ القِتَالَ',
+  },
+
+  // Scene 3 (481 – 722)
+  {
+    start: 481,
+    end: 558,
+    text: 'أَوَّلاً: تَعْظِيمُ الحُرُمَاتِ؛',
+    highlight: 'تَعْظِيمُ الحُرُمَاتِ',
   },
   {
-    start: 1290,
-    end: 1404,
-    text: 'اغتنموا رجب بالتوبة وتجديد العهد مع ربنا',
-    highlight: 'بالتوبة',
+    start: 558,
+    end: 635,
+    text: 'فَالحَسَنَةُ فِيهِ مُضَاعَفَةٌ، وَالذَّنْبُ فِيهِ أَعْظَمُ إِثْماً',
+    highlight: 'مُضَاعَفَةٌ',
   },
   {
-    start: 1404,
-    end: 1504,
-    text: 'عشان نوصل لرمضان بقلبٍ سليم',
-    highlight: 'بقلبٍ سليم',
+    start: 635,
+    end: 722,
+    text: 'لِقَوْلِهِ تَعَالَى: ﴿فَلَا تَظْلِمُوا فِيهِنَّ أَنْفُسَكُمْ﴾.',
+    highlight: 'فَلَا تَظْلِمُوا فِيهِنَّ أَنْفُسَكُمْ',
+  },
+
+  // Scene 4 (722 – 978)
+  {
+    start: 722,
+    end: 798,
+    text: 'ثَانِياً: هُوَ شَهْرُ الغَرْسِ؛ قَالَ العُلَمَاءُ:',
+    highlight: 'شَهْرُ الغَرْسِ',
+  },
+  { start: 798, end: 858, text: 'رَجَبٌ شَهْرُ الزَّرْعِ،', highlight: 'شَهْرُ الزَّرْعِ' },
+  { start: 858, end: 916, text: 'وَشَعْبَانُ شَهْرُ السَّقْيِ،', highlight: 'شَهْرُ السَّقْيِ' },
+  { start: 916, end: 978, text: 'وَرَمَضَانُ شَهْرُ الحَصَادِ.', highlight: 'شَهْرُ الحَصَادِ' },
+
+  // Scene 5 (978 – 1263)
+  {
+    start: 978,
+    end: 1098,
+    text: 'ثَالِثاً: لَمْ يَثْبُتْ فِي السُّنَّةِ الصَّحِيحَةِ تَخْصِيصُهُ بِصِيَامٍ أَوْ قِيَامٍ مُعَيَّنٍ،',
+    highlight: 'تَخْصِيصُهُ',
+  },
+  {
+    start: 1098,
+    end: 1263,
+    text: 'بَلْ تُشْرَعُ فِيهِ الطَّاعَاتُ المُطْلَقَةُ كَالِاسْتِغْفَارِ، وَالصَّدَقَةِ، وَصِيَامِ الإِثْنَيْنِ وَالخَمِيسِ.',
+    highlight: 'الطَّاعَاتُ المُطْلَقَةُ',
+  },
+
+  // Scene 6 (1263 – 1519)
+  {
+    start: 1263,
+    end: 1380,
+    text: 'اغْتَنِمْ أَيَّامَ رَجَبٍ بِالتَّوْبَةِ وَتَجْدِيدِ العَهْدِ مَعَ اللَّهِ؛',
+    highlight: 'بِالتَّوْبَةِ',
+  },
+  {
+    start: 1380,
+    end: 1519,
+    text: 'فَمَنْ أَحْسَنَ البِدَايَةَ فِي رَجَبٍ، بَلَغَ رَمَضَانَ بِقَلْبٍ سَلِيمٍ.',
+    highlight: 'بِقَلْبٍ سَلِيمٍ',
   },
 ];
 
+/**
+ * Broadcast-quality Cinematic Modern Islamic Storytelling Palette
+ */
 export const COLORS = {
-  paper: '#F9F6F0',
-  paperWarm: '#F3EDE1',
-  card: '#FFFDF9',
-  ink: '#1E1E1E',
-  inkMuted: '#4A463E',
-  gridDot: '#D6CEC0',
-  emerald: '#10B981',
-  emeraldDark: '#059669',
-  emeraldSoft: '#D1FAE5',
-  mustard: '#F59E0B',
-  highlighter: '#FDE047',
-  mustardSoft: '#FEF3C7',
-  coral: '#EF4444',
-  coralDark: '#DC2626',
-  coralSoft: '#FEE2E2',
-  skySoft: '#E0F2FE',
-  sky: '#0284C7',
+  paper: '#FAF6EE',
+  paperWarm: '#F2EBD9',
+  card: '#FFFDF8',
+  emerald: '#0F3D3E',
+  emeraldMid: '#185A5C',
+  emeraldLight: '#2B7A78',
+  emeraldSoft: '#D7EBE8',
+  gold: '#D4AF37',
+  goldBright: '#F0CF65',
+  goldSoft: '#FBF1CE',
+  mustard: '#F2CC8F',
+  coral: '#E07A5F',
+  coralSoft: '#FBE5DD',
+  ink: '#1D242B',
+  inkMuted: '#4E5964',
+  gridDot: '#D8CEBA',
+  checkGreen: '#1E9E6B',
+  skyBlue: '#6FA8DC',
+  soil: '#6E473B',
+  soilDark: '#4B2E26',
+  leaf: '#3D8C5B',
+  leafBright: '#63B87E',
 } as const;
 
 export const FONTS = {
@@ -111,7 +171,9 @@ export const FONTS = {
   quran: "'Amiri', serif",
 } as const;
 
-export const CARD_SHADOW = `8px 8px 0px ${COLORS.ink}`;
-export const BADGE_SHADOW = `5px 5px 0px ${COLORS.ink}`;
 export const BORDER_THICK = `4px solid ${COLORS.ink}`;
 export const BORDER_MED = `3px solid ${COLORS.ink}`;
+export const BORDER_GOLD = `3px solid ${COLORS.gold}`;
+export const CARD_SHADOW = `8px 8px 0px ${COLORS.ink}`;
+export const CARD_SHADOW_EMERALD = `8px 8px 0px ${COLORS.emerald}`;
+export const BADGE_SHADOW = `5px 5px 0px ${COLORS.ink}`;

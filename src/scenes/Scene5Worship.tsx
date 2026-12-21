@@ -1,226 +1,296 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
-  BADGE_SHADOW,
+  BORDER_MED,
   BORDER_THICK,
   CARD_SHADOW,
   COLORS,
   FONTS,
   SCENE5_DURATION,
 } from '../constants';
-import { CheckCircleIcon, StarDoodleIcon, SupplicationHandsIcon } from '../components/Icons';
 import { WhipPan } from '../components/WhipPan';
+import { CameraRig } from '../components/CameraRig';
+import { SceneBadge } from '../components/SceneBadge';
 
-// Voiceover cues inside Scene 5 (global 1026–1290, local 0–264):
-// f0   (34.2s): "صحيح مفيش سنة صحيحة بتخصيصه بصيام أو قيام معيّن"
-// f129 (38.5s): "لكن الطاعات المطلقة زي الاستغفار والصدقة دايماً مستحبة"
-const DEEDS = [
-  { title: 'الإكثار من الاستغفار', tag: 'تطهير للقلب', delay: 148 },
-  { title: 'الصدقة وجبر الخواطر', tag: 'بركة في الرزق', delay: 184 },
+interface WorshipItem {
+  title: string;
+  subtitle: string;
+  delay: number;
+  icon: 'tasbih' | 'charity' | 'calendar';
+}
+
+const WORSHIP_ITEMS: WorshipItem[] = [
+  {
+    title: 'الِاسْتِغْفَارُ وَالذِّكْرُ',
+    subtitle: 'رطّب لسانك بالاستغفار والتسبيح في كل وقت',
+    delay: 118,
+    icon: 'tasbih',
+  },
+  {
+    title: 'الصَّدَقَةُ وَالإِحْسَانُ',
+    subtitle: 'أطعم الطعام وأدخل السرور على قلوب المحتاجين',
+    delay: 162,
+    icon: 'charity',
+  },
+  {
+    title: 'صِيَامُ الإِثْنَيْنِ وَالخَمِيسِ',
+    subtitle: 'النوافل المشروعة الثابتة في السنة الصحيحة',
+    delay: 204,
+    icon: 'calendar',
+  },
 ];
+
+const WorshipIcon: React.FC<{ type: WorshipItem['icon'] }> = React.memo(({ type }) => {
+  if (type === 'tasbih') {
+    return (
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="24" fill="none" stroke={COLORS.gold} strokeWidth="3" strokeDasharray="3 5" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((ang) => {
+          const rad = (ang * Math.PI) / 180;
+          return (
+            <circle
+              key={ang}
+              cx={36 + Math.cos(rad) * 23}
+              cy={36 + Math.sin(rad) * 23}
+              r="5.5"
+              fill={COLORS.emerald}
+              stroke={COLORS.ink}
+              strokeWidth="2"
+            />
+          );
+        })}
+        <polygon
+          points="36,24 39,33 48,36 39,39 36,48 33,39 24,36 33,33"
+          fill={COLORS.goldBright}
+          stroke={COLORS.ink}
+          strokeWidth="2"
+        />
+      </svg>
+    );
+  }
+  if (type === 'charity') {
+    return (
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        {/* Heart above hand */}
+        <path
+          d="M 36 36 C 24 26, 20 14, 30 12 C 34 11, 36 16, 36 16 C 36 16, 38 11, 42 12 C 52 14, 48 26, 36 36 Z"
+          fill={COLORS.coral}
+          stroke={COLORS.ink}
+          strokeWidth="2.5"
+        />
+        {/* Cupped hand */}
+        <path
+          d="M 14 48 Q 36 62 58 46 Q 54 40 44 44 L 30 44 Q 20 40 14 48 Z"
+          fill={COLORS.mustard}
+          stroke={COLORS.ink}
+          strokeWidth="3"
+        />
+      </svg>
+    );
+  }
+  // calendar highlighting Mon & Thu
+  return (
+    <svg width="72" height="72" viewBox="0 0 72 72">
+      <rect x="10" y="16" width="52" height="46" rx="8" fill={COLORS.card} stroke={COLORS.ink} strokeWidth="3" />
+      <rect x="10" y="16" width="52" height="15" rx="6" fill={COLORS.emerald} stroke={COLORS.ink} strokeWidth="3" />
+      <rect x="20" y="10" width="6" height="12" rx="3" fill={COLORS.gold} stroke={COLORS.ink} strokeWidth="2" />
+      <rect x="46" y="10" width="6" height="12" rx="3" fill={COLORS.gold} stroke={COLORS.ink} strokeWidth="2" />
+      {/* Grid dots with Mon (highlighted) & Thu (highlighted) */}
+      <rect x="17" y="38" width="10" height="10" rx="2" fill={COLORS.goldBright} stroke={COLORS.ink} strokeWidth="1.8" />
+      <rect x="31" y="38" width="10" height="10" rx="2" fill="#E6E1D6" />
+      <rect x="45" y="38" width="10" height="10" rx="2" fill={COLORS.goldBright} stroke={COLORS.ink} strokeWidth="1.8" />
+      <rect x="17" y="50" width="10" height="6" rx="2" fill="#E6E1D6" />
+      <rect x="31" y="50" width="10" height="6" rx="2" fill="#E6E1D6" />
+      <rect x="45" y="50" width="10" height="6" rx="2" fill="#E6E1D6" />
+    </svg>
+  );
+});
 
 export const Scene5Worship: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headerPop = spring({ frame: Math.max(0, frame - 2), fps, config: { damping: 13, stiffness: 180 } });
-  const warnPop = spring({ frame: Math.max(0, frame - 14), fps, config: { damping: 12, stiffness: 160 } });
-  const goodCardPop = spring({ frame: Math.max(0, frame - 126), fps, config: { damping: 12, stiffness: 165 } });
-  const handsPop = spring({ frame: Math.max(0, frame - 138), fps, config: { damping: 11, stiffness: 150 } });
+  // Clarification notice banner (first half of Scene 5)
+  const notePop = spring({
+    frame: Math.max(0, frame - 14),
+    fps,
+    config: { damping: 14, stiffness: 150 },
+  });
+
+  // Floating checklist card entrance
+  const listCardPop = spring({
+    frame: Math.max(0, frame - 92),
+    fps,
+    config: { damping: 14, stiffness: 145 },
+  });
 
   return (
     <WhipPan durationInFrames={SCENE5_DURATION} enterFrom="right" exitTo="left">
-      <AbsoluteFill
-        style={{
-          direction: 'rtl',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '44px 96px 150px',
-          fontFamily: FONTS.display,
-        }}
+      <CameraRig
+        durationInFrames={SCENE5_DURATION}
+        zoomFrom={1.0}
+        zoomTo={1.04}
+        panYFrom={6}
+        panYTo={-8}
       >
-        <div
-          style={{
-            transform: `scale(${headerPop})`,
-            backgroundColor: COLORS.mustard,
-            color: COLORS.ink,
-            border: BORDER_THICK,
-            borderRadius: 18,
-            padding: '10px 38px',
-            fontSize: 36,
-            fontWeight: 900,
-            boxShadow: BADGE_SHADOW,
-            marginBottom: 34,
-          }}
-        >
-          ثالثاً: العبادات المشروعة في رجب
-        </div>
-
-        {/* Two contrasting blocks timed precisely to the voiceover */}
-        <div
+        <AbsoluteFill
           style={{
             display: 'flex',
-            gap: 40,
-            width: '100%',
-            maxWidth: 1600,
-            alignItems: 'stretch',
-            justifyContent: 'center',
+            flexDirection: 'column',
+            alignItems: 'center',
+            paddingTop: 48,
+            paddingLeft: 96,
+            paddingRight: 96,
+            fontFamily: FONTS.display,
           }}
         >
-          {/* Right card: Clarification (appears immediately at f14) */}
+          <SceneBadge number="٣" label="ثالثاً: العبادات المشروعة" delay={4} />
+
+          {/* Sunnah clarification pill */}
           <div
             style={{
-              flex: 0.9,
-              transform: `scale(${warnPop}) rotate(-1deg)`,
+              marginTop: 26,
               backgroundColor: COLORS.coralSoft,
               border: BORDER_THICK,
-              borderRadius: 32,
-              boxShadow: CARD_SHADOW,
-              padding: '42px 38px',
+              borderRadius: 20,
+              padding: '16px 38px',
+              boxShadow: `6px 6px 0px ${COLORS.coral}`,
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
-              justifyContent: 'center',
-              textAlign: 'center',
-              minHeight: 380,
+              gap: 18,
+              maxWidth: 1380,
+              opacity: notePop,
+              transform: `translateY(${interpolate(notePop, [0, 1], [24, 0])}px)`,
             }}
           >
             <div
               style={{
-                width: 82,
-                height: 82,
+                width: 44,
+                height: 44,
                 borderRadius: '50%',
                 backgroundColor: COLORS.coral,
-                border: BORDER_THICK,
+                color: COLORS.card,
+                border: BORDER_MED,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#FFFFFF',
-                fontSize: 52,
+                fontSize: 28,
                 fontWeight: 900,
-                boxShadow: BADGE_SHADOW,
-                marginBottom: 22,
+                flexShrink: 0,
               }}
             >
               !
             </div>
-            <div style={{ fontSize: 40, fontWeight: 900, color: COLORS.coralDark, marginBottom: 14 }}>
-              تنبيه مهم
-            </div>
-            <div style={{ fontSize: 34, fontWeight: 800, color: COLORS.ink, lineHeight: 1.5 }}>
-              لم يثبت في السُنّة الصحيحة تخصيصه بصيام أو قيام معيّن
+            <div style={{ fontSize: 30, fontWeight: 800, color: COLORS.ink, lineHeight: 1.35 }}>
+              لم يثبت في السنة الصحيحة تخصيصه بصيام أو قيام معيّن — بل تُشرَع فيه الطاعات المطلقة:
             </div>
           </div>
 
-          {/* Left card: General recommended worship (pops in right at f126!) */}
+          {/* Floating glass/paper checklist */}
           <div
             style={{
-              flex: 1.15,
-              transform: `scale(${goodCardPop}) rotate(0.8deg)`,
-              backgroundColor: COLORS.card,
+              marginTop: 30,
+              width: '100%',
+              maxWidth: 1280,
+              backgroundColor: 'rgba(255, 253, 248, 0.94)',
               border: BORDER_THICK,
-              borderRadius: 32,
-              boxShadow: `10px 10px 0px ${COLORS.ink}`,
-              padding: '42px 44px',
-              position: 'relative',
+              borderRadius: 30,
+              padding: '32px 44px',
+              boxShadow: CARD_SHADOW,
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'center',
-              gap: 24,
-              minHeight: 380,
+              gap: 22,
+              opacity: listCardPop,
+              transform: `scale(${interpolate(listCardPop, [0, 1], [0.94, 1])})`,
             }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                top: -26,
-                right: 36,
-                backgroundColor: COLORS.emerald,
-                color: '#FFFFFF',
-                border: BORDER_THICK,
-                borderRadius: 16,
-                padding: '6px 28px',
-                fontSize: 30,
-                fontWeight: 900,
-                boxShadow: BADGE_SHADOW,
-              }}
-            >
-              الطاعات المطلقة مستحبة دائماً
-            </div>
+            {WORSHIP_ITEMS.map((item) => {
+              const rowPop = spring({
+                frame: Math.max(0, frame - item.delay),
+                fps,
+                config: { damping: 14, stiffness: 180 },
+              });
+              const checkPop = spring({
+                frame: Math.max(0, frame - (item.delay + 12)),
+                fps,
+                config: { damping: 10, stiffness: 220 },
+              });
 
-            <div
-              style={{
-                position: 'absolute',
-                top: -48,
-                left: 34,
-                transform: `scale(${handsPop}) rotate(-6deg)`,
-              }}
-            >
-              <SupplicationHandsIcon size={114} />
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 22, marginTop: 18 }}>
-              {DEEDS.map((deed) => {
-                const rowPop = spring({
-                  frame: Math.max(0, frame - deed.delay),
-                  fps,
-                  config: { damping: 11, stiffness: 180, mass: 0.75 },
-                });
-                const checkPop = spring({
-                  frame: Math.max(0, frame - (deed.delay + 10)),
-                  fps,
-                  config: { damping: 9, stiffness: 220, mass: 0.7 },
-                });
-
-                return (
+              return (
+                <div
+                  key={item.title}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    backgroundColor: COLORS.paper,
+                    border: BORDER_MED,
+                    borderRadius: 22,
+                    padding: '16px 28px',
+                    gap: 24,
+                    opacity: rowPop,
+                    transform: `translateX(${interpolate(rowPop, [0, 1], [48, 0])}px)`,
+                  }}
+                >
+                  {/* Animated Green Checkmark */}
                   <div
-                    key={deed.title}
                     style={{
-                      transform: `scale(${rowPop}) translateX(${interpolate(rowPop, [0, 1], [44, 0])}px)`,
-                      backgroundColor: COLORS.emeraldSoft,
-                      border: BORDER_THICK,
-                      borderRadius: 22,
-                      padding: '22px 28px',
+                      width: 60,
+                      height: 60,
+                      borderRadius: '50%',
+                      backgroundColor: COLORS.checkGreen,
+                      border: BORDER_MED,
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      boxShadow: BADGE_SHADOW,
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      transform: `scale(${interpolate(checkPop, [0, 1], [0, 1])})`,
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                      <div style={{ transform: `scale(${checkPop})` }}>
-                        <CheckCircleIcon size={58} />
-                      </div>
-                      <div style={{ fontSize: 40, fontWeight: 900, color: COLORS.ink }}>
-                        {deed.title}
-                      </div>
+                    <svg width="34" height="34" viewBox="0 0 34 34">
+                      <path
+                        d="M 8 18 L 15 25 L 27 10"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Text block */}
+                  <div style={{ flex: 1, textAlign: 'right' }}>
+                    <div style={{ fontSize: 38, fontWeight: 900, color: COLORS.emerald, lineHeight: 1.2 }}>
+                      {item.title}
                     </div>
-                    <div
-                      style={{
-                        backgroundColor: COLORS.card,
-                        border: `3px solid ${COLORS.ink}`,
-                        borderRadius: 12,
-                        padding: '6px 18px',
-                        fontSize: 24,
-                        fontWeight: 800,
-                        color: COLORS.emeraldDark,
-                      }}
-                    >
-                      {deed.tag}
+                    <div style={{ fontSize: 24, fontWeight: 700, color: COLORS.inkMuted, marginTop: 4 }}>
+                      {item.subtitle}
                     </div>
                   </div>
-                );
-              })}
-            </div>
 
-            <div style={{ position: 'absolute', bottom: -22, left: 26 }}>
-              <StarDoodleIcon size={46} color={COLORS.mustard} />
-            </div>
+                  {/* Custom SVG icon */}
+                  <div
+                    style={{
+                      width: 82,
+                      height: 82,
+                      borderRadius: 20,
+                      backgroundColor: COLORS.goldSoft,
+                      border: BORDER_MED,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <WorshipIcon type={item.icon} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
-      </AbsoluteFill>
+        </AbsoluteFill>
+      </CameraRig>
     </WhipPan>
   );
 };

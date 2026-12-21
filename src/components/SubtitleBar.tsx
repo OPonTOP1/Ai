@@ -17,7 +17,7 @@ export const SubtitleBar: React.FC = () => {
   const enter = spring({
     frame: localFrame,
     fps,
-    config: { damping: 16, stiffness: 240, mass: 0.6 },
+    config: { damping: 16, stiffness: 220, mass: 0.6 },
   });
 
   const exitOpacity = interpolate(
@@ -40,9 +40,9 @@ export const SubtitleBar: React.FC = () => {
         {before}
         <span
           style={{
-            color: COLORS.highlighter,
+            color: COLORS.goldBright,
             textDecoration: 'underline',
-            textDecorationColor: COLORS.emerald,
+            textDecorationColor: COLORS.coral,
             textUnderlineOffset: '8px',
             textDecorationThickness: '4px',
           }}
@@ -58,14 +58,14 @@ export const SubtitleBar: React.FC = () => {
     <div
       style={{
         position: 'absolute',
-        bottom: 42,
+        bottom: 40,
         left: 0,
         right: 0,
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: '0 80px',
-        zIndex: 60,
+        padding: '0 72px',
+        zIndex: 70,
         pointerEvents: 'none',
         direction: 'rtl',
         fontFamily: FONTS.display,
@@ -77,19 +77,19 @@ export const SubtitleBar: React.FC = () => {
           transform: `translateY(${interpolate(enter, [0, 1], [16, 0])}px) scale(${interpolate(
             enter,
             [0, 1],
-            [0.95, 1],
+            [0.96, 1],
           )})`,
-          backgroundColor: 'rgba(24, 24, 24, 0.92)',
-          color: '#FFFFFF',
+          backgroundColor: 'rgba(15, 61, 62, 0.94)',
+          color: COLORS.paper,
           border: `3px solid ${COLORS.ink}`,
           borderRadius: 20,
-          padding: '14px 36px',
-          fontSize: 38,
+          padding: '13px 38px',
+          fontSize: 34,
           fontWeight: 800,
-          lineHeight: 1.35,
+          lineHeight: 1.4,
           textAlign: 'center',
-          maxWidth: 1520,
-          boxShadow: `6px 6px 0px ${COLORS.mustard}`,
+          maxWidth: 1580,
+          boxShadow: `6px 6px 0px ${COLORS.gold}`,
         }}
       >
         {renderHighlighted(activeCue.text, activeCue.highlight)}
